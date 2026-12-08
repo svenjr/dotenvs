@@ -109,49 +109,17 @@ export PATH=$PATH:/usr/local/bin:$PATH
 # Go path
 export PATH=$(go env GOPATH)/bin:$PATH
 
-# Chruby
-source /opt/homebrew/opt/chruby/share/chruby/chruby.sh
-
 # This exports the second path homebrew from M1 macs
 export PATH="/opt/homebrew/bin:$PATH"
-
-# Source Chruby and add magic lines
-# source /usr/local/opt/chruby/share/chruby/chruby.sh
-# source /usr/local/share/chruby/auto.sh
 
 # Set up fzf key binding for fuzzy search
 # source <(fzf --zsh)
 
 ######################### ALIASES #########################
 # Aliases which use secret passwords loaded from .env
-alias atlas-dev="psql postgres://$ATLAS_DEV_USER:$ATLAS_DEV_PASS@titicaca-development-atlas.$AWS_DEV_HOST:5432/atlas_production"
-
-alias atlas-prod="psql postgres://$ATLAS_PROD_USER:$ATLAS_PROD_PASS@annency-production-atlas.$AWS_PROD_HOST:5432/atlas_production"
-
-alias xenos-dev="psql postgres://$XEN_DEV_USER:$XEN_DEV_PASS@titicaca-development-xenos.$AWS_DEV_HOST:5432/xenos"
-
-alias xenos-prod="psql postgres://$XEN_PROD_USER:$XEN_PROD_PASS@annency-production-xenos.$AWS_PROD_HOST:5432/xenos"
-
-alias avy-dev="psql postgres://$AVY_DEV_USER:$AVY_DEV_PASS@tahoe-development-avalanche-bulletin.$AWS_DEV_HOST:5432/avalanche"
-
-alias avy-prod="psql postgres://$AVY_PROD_USER:$AVY_PROD_PASS@arrowhead-production-avalanche-bulletin.$AWS_PROD_HOST:5432/avalanche"
-
-alias users-prod="psql postgres://$USER_PROD_USER:$USER_PROD_PASS@annecy-production-users.$AWS_PROD_HOST:5432/users"
-
-alias dwh="psql postgres://$DWH_USER:$DWH_PASS@titicaca-development-data-warehouse.$AWS_DEV_HOST/data_warehouse"
-
-alias pissh="ssh 192.168.1.5"
-
 alias paasage='~/Documents/checkouts/strava/configuration/mesos/tools/paasage'
 
 alias kx='kubectx'
-
-# Other Aliases
-# Kube contexts
-alias awsume=". awsume"
-alias m-mfa-engineering='awsume fatmap-default-engineering -o fatmap-default && awsume -u'
-alias awsume-root="awsume fatmap-root-engineering"
-alias awsume-pc="awsume fatmap-root-engineering --role-duration 3600"
 
 # Strava
 # AWS and kube
@@ -163,18 +131,9 @@ alias paasage='~/Documents/checkouts/strava/configuration/mesos/tools/paasage'
 alias active-staging='paasage tasks --app-id active/staging/appserver shell'
 alias active-prod='paasage tasks --app-id active/prod/appserver shell'
 
-# Little arc window with search term on StartPage
-# Usage: arc example search
-alias arc='function _arc(){ arc-cli new-little-arc "https://www.startpage.com/sp/search?query=$(echo -n "$*" | sed "s/ /%20/g")&prfe=a74f607577f0385f78eb4fff745e994382b70cb29386c5fa0183ad4643ee777c335396e2f171b80547d91d7707bc94f7093651331005985ab3984e3d3593348b8c583ed34034793ed9"; };_arc'
-
-# Open a new arc tab with the given org/repo name in a VS Code environment.
-alias vsd='vsd() { arc-cli new-tab "https://github.dev/$1" };vsd'
-
-alias cf='cf() { cd ~/Documents/checkouts/fatmap/"$1" };cf'
 alias cs='cs() { cd ~/Documents/checkouts/strava/"$1" };cs'
 alias csv='csv() { cd ~/Documents/checkouts/svenjr/"$1" };csv'
 
-alias gcf='gcf() { cf && git clone https://github.com/FATMAP/"$1" };gcf'
 alias gcs='gcs() { cs && git clone https://github.com/strava/"$1" };gcs'
 
 alias dm="osascript -e 'tell app \"System Events\" to tell appearance preferences to set dark mode to not dark mode'"
@@ -183,12 +142,10 @@ alias dm="osascript -e 'tell app \"System Events\" to tell appearance preference
 alias vim=nvim
 export EDITOR='nvim'
 
-alias kcuc-dev='kubectl config set current-context platform-development'
-alias kcuc-prod='kubectl config set current-context platform-production'
 alias kcuc-pp='kubectl config set current-context prime-prod'
 alias kcuc-ps='kubectl config set current-context prime-staging'
-alias kcuc-mps='kubectl config set current-context map-platform-staging'
-alias kcuc-mpp='kubectl config set current-context map-platform-production'
+alias kcuc-mps='kubectl config set current-context map-platform-staging2'
+alias kcuc-mpp='kubectl config set current-context map-platform-production2'
 
 alias docker_kill_everything="sudo docker stop $(docker ps -a -q) && docker rm $(docker ps -a -q)"
 
@@ -214,22 +171,18 @@ alias git-cleanup="git fetch --prune && git branch --format '%(refname:short) %(
 alias check-unsets='echo "Dev:" && kustomize build ./deploy/clusters/dev/platform-development | grep unset; echo "Prod:" && kustomize build ./deploy/clusters/prod/platform-production | grep unset'
 
 # Bat theme config.
-export BAT_THEME=tokyonight_moon
+export BAT_THEME="Catppuccin Mocha"
 
 clear
 echo -e "STATUS: \033[92mACTIVE\033[0m
 Welcome :)
 
 Some helpful tools:
-  - arc [search]: open a little arc window to search startpage for something
-  - vsd [user/repo]: open a VSCode dev window in arc to edit the repo online
-  - cf [repo name]: cd to a FATMAP checkout repo locally
   - cs [repo name]: cd to a Svenjr checkout repo locally
   - sizes: get the size of things in the current directory
   - resource: re-source this RC file
   - profile: vim edit this RC file
-  - kcuc-dev: dev k8s context
-  - kcuc-prod: prod k8s context
+  - kcuc-pp(ps,mpp,mps): kubec context for prime-prod (prime-staging, map platform prod, map platform staging)
   - k8s: jump into the platform-config container
   - google [search]: google search straight from the terminal
   - hs [search]: search your history for past commands with containing this term
@@ -240,7 +193,7 @@ alias fm-mfa-engineering='awsume fatmap-default-engineering -o fatmap-default &&
 alias fm-mfa-terraform='awsume fatmap-root-terraform --role-duration 3600'
 [[ $commands[kubectl] ]] && source <(kubectl completion zsh)
 
-. /opt/homebrew/opt/asdf/libexec/asdf.sh
+eval "$(mise activate zsh)"
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
@@ -261,3 +214,7 @@ export PATH="/opt/homebrew/opt/openjdk@11/bin:$PATH"
 if [ -e '/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh' ]; then
   . '/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh'
 fi
+
+# Set JAVA_HOME for this session
+export JAVA_HOME=/opt/homebrew/opt/openjdk@11/libexec/openjdk.jdk/Contents/Home
+export PATH="$JAVA_HOME/bin:$PATH"

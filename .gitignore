@@ -29,3 +29,5 @@ Thumbs.db
 settings.json
 
 never-push/
+
+**/.claude/settings.local.json
